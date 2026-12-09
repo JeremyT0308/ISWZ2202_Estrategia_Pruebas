@@ -1,0 +1,37 @@
+{
+  "consumer": { "name": "CheckoutWeb" },
+  "provider": { "name": "PaymentsAPI" },
+  "interactions": [
+    {
+      "description": "autorizar una orden valida",
+      "providerStates": [{ "name": "existe una orden aprobable" }],
+      "request": {
+        "method": "POST",
+        "path": "/payments/authorize",
+        "headers": { "Content-Type": "application/json" },
+        "body": { "orderId": "ORDER-001", "amount": 120.00 }
+      },
+      "response": {
+        "status": 200,
+        "headers": { "Content-Type": "application/json" },
+        "body": { "approved": true, "authorizationId": "AUTH-123" }
+      }
+    },
+    {
+      "description": "rechazar un monto negativo",
+      "providerStates": [{ "name": "existe una orden con monto invalido" }],
+      "request": {
+        "method": "POST",
+        "path": "/payments/authorize",
+        "headers": { "Content-Type": "application/json" },
+        "body": { "orderId": "ORDER-INVALID", "amount": -1.00 }
+      },
+      "response": {
+        "status": 400,
+        "headers": { "Content-Type": "application/json" },
+        "body": { "approved": false, "errorCode": "INVALID_AMOUNT" }
+      }
+    }
+  ],
+  "metadata": { "pactSpecification": { "version": "3.0.0" } }
+}
