@@ -156,3 +156,12 @@ Actualizar `PIT-ANALISIS.md` con resultados reales antes de la entrega. **No pre
 
 - `INFORME.md`: informe tecnico listo para completar con resultados y evidencias propias.
 - `pacts-ejemplo/checkoutweb-paymentsapi.json`: ejemplo **escrito manualmente** de la estructura Pact V3; no debe confundirse con el artefacto generado automaticamente por `PaymentClientPactTest` en `target/pacts/`.
+
+## 10. Correccion de compilacion Pact (8 de diciembre de 2026)
+
+La primera distribucion contenia un error de compilacion en `PaymentClientPactTest.java` (anotacion `@Pact` y el argumento de `.headers(...)`). Esta version lo corrige:
+
+- Importa `au.com.dius.pact.core.model.annotations.Pact`.
+- Usa `.headers(Map.of("Content-Type", "application/json"))` como requiere Pact JVM 4.6.19.
+
+Si ya extrajiste el proyecto y lo subiste a GitHub Desktop, **no es necesario volver a crear el repositorio**. Sustituye solamente `src/test/java/edu/udla/testing/payment/PaymentClientPactTest.java`, ejecuta `mvn clean verify` y, cuando compile y pase, registra el cambio con GitHub Desktop (Commit y Push).

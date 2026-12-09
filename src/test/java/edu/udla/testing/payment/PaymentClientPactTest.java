@@ -6,13 +6,14 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import au.com.dius.pact.consumer.MockServer;
-import au.com.dius.pact.consumer.Pact;
+import au.com.dius.pact.core.model.annotations.Pact;
 import au.com.dius.pact.consumer.dsl.PactDslWithProvider;
 import au.com.dius.pact.consumer.junit5.PactConsumerTestExt;
 import au.com.dius.pact.consumer.junit5.PactTestFor;
 import au.com.dius.pact.core.model.PactSpecVersion;
 import au.com.dius.pact.core.model.RequestResponsePact;
 import java.math.BigDecimal;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,11 +28,11 @@ class PaymentClientPactTest {
                 .uponReceiving("autorizar una orden valida")
                 .path("/payments/authorize")
                 .method("POST")
-                .headers("Content-Type", "application/json")
+                .headers(Map.of("Content-Type", "application/json"))
                 .body("{\"orderId\":\"ORDER-001\",\"amount\":120.00}")
                 .willRespondWith()
                 .status(200)
-                .headers("Content-Type", "application/json")
+                .headers(Map.of("Content-Type", "application/json"))
                 .body("{\"approved\":true,\"authorizationId\":\"AUTH-123\"}")
                 .toPact();
     }
@@ -43,11 +44,11 @@ class PaymentClientPactTest {
                 .uponReceiving("rechazar un monto negativo")
                 .path("/payments/authorize")
                 .method("POST")
-                .headers("Content-Type", "application/json")
+                .headers(Map.of("Content-Type", "application/json"))
                 .body("{\"orderId\":\"ORDER-INVALID\",\"amount\":-1.00}")
                 .willRespondWith()
                 .status(400)
-                .headers("Content-Type", "application/json")
+                .headers(Map.of("Content-Type", "application/json"))
                 .body("{\"approved\":false,\"errorCode\":\"INVALID_AMOUNT\"}")
                 .toPact();
     }
