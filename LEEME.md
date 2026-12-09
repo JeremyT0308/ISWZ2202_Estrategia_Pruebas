@@ -165,3 +165,9 @@ La primera distribucion contenia un error de compilacion en `PaymentClientPactTe
 - Usa `.headers(Map.of("Content-Type", "application/json"))` como requiere Pact JVM 4.6.19.
 
 Si ya extrajiste el proyecto y lo subiste a GitHub Desktop, **no es necesario volver a crear el repositorio**. Sustituye solamente `src/test/java/edu/udla/testing/payment/PaymentClientPactTest.java`, ejecuta `mvn clean verify` y, cuando compile y pase, registra el cambio con GitHub Desktop (Commit y Push).
+
+## 11. Correccion WireMock / Jetty 12 (8 de diciembre de 2026)
+
+En la primera ejecucion completa tras corregir Pact, la maquina del estudiante reporto **30 pruebas exitosas y 1 error de inicializacion** en `PaymentClientWireMockTest` (Jetty 11 no encontrado). Las pruebas de PostgreSQL con Testcontainers se ejecutaron y pasaron.
+
+La nueva version de `pom.xml` sustituye `org.wiremock:wiremock` por `org.wiremock:wiremock-jetty12` (version 3.13.2), modulo oficialmente documentado para Jetty 12. Ver `CORRECCION-WIREMOCK.md`. Esta ultima correccion esta **pendiente de validacion** ejecutando `mvn clean verify` en la PC del estudiante.

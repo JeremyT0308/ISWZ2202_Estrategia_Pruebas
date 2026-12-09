@@ -65,9 +65,10 @@
             <version>${pact.version}</version>
             <scope>test</scope>
         </dependency>
+        <!-- WireMock 3 + Jetty 12: compatible con el classpath de este proyecto -->
         <dependency>
             <groupId>org.wiremock</groupId>
-            <artifactId>wiremock</artifactId>
+            <artifactId>wiremock-jetty12</artifactId>
             <version>${wiremock.version}</version>
             <scope>test</scope>
         </dependency>

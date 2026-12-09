@@ -70,3 +70,7 @@ Las pruebas unitarias comprueban las reglas de los tramos y la consistencia del 
 ## 7. Uso de IA
 
 **Adaptar a lo verdaderamente realizado:** Se utilizo ChatGPT como apoyo para organizar el proyecto, proponer el codigo inicial, definir casos de prueba y redactar explicaciones. Como decision propia, el estudiante debe revisar/ajustar los tramos supuestos, validar las respuestas del contrato, ejecutar las pruebas y agregar los casos que sean necesarios luego de interpretar el reporte de PIT. La ejecucion y los resultados se documentaran unicamente despues de obtener evidencias reales.
+
+## Registro de validacion y ultima correccion
+
+Durante la ejecucion del 8 de diciembre de 2026, el estudiante obtuvo 30 pruebas exitosas y un error de arranque de WireMock. H2, PostgreSQL con Testcontainers y los contratos Pact completaron sus pruebas. Se corrigio la dependencia Maven por `org.wiremock:wiremock-jetty12:3.13.2` para soportar Jetty 12. **Resultado posterior a esta correccion: pendiente de comprobacion con `mvn clean verify`.** El informe de PIT y las evidencias visuales se completaran exclusivamente a partir de ejecuciones reales.
