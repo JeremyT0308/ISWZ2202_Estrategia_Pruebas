@@ -28,7 +28,7 @@ El uso de `BigDecimal` evita errores de precision binaria; se define el redondeo
 
 Los tests siguen preparar, ejecutar y verificar. Mockito aísla el calculador de su fuente de tasas: se verifica que se llame al colaborador cuando corresponde y que no se invoque con un monto invalido. La bateria contiene casos concretos en todos los bordes para detectar mutaciones que cambien `<=` por `<` o alteren las tasas.
 
-**PIT:** ejecutar `mvn test-compile org.pitest:pitest-maven:mutationCoverage`, revisar mutantes `SURVIVED`, crear pruebas adicionales para los mutantes reales y completar `PIT-ANALISIS.md`. No se proporcionan valores ficticios de mutation score.
+**PIT (primera ejecucion real):** 14 mutaciones, 13 eliminadas y 1 superviviente; cobertura de lineas 100% y mutation coverage 93%. El mutante pendiente esta en `CommissionService.java`, linea 21, en la condicion `rate.signum() < 0`. Se agrego la prueba `acceptsZeroRateWithoutThrowingAndReturnsZeroCommission()` que comprueba que la tasa cero es valida y ayuda a detectar cambios de limite (`< 0` frente a `<= 0`). **La nueva prueba esta pendiente de ejecutarse; no se afirma aun que PIT haya alcanzado 100%.** Ver `PIT-ANALISIS.md`.
 
 ## 3. Desarrollo del ejercicio B (3 puntos)
 
@@ -51,17 +51,17 @@ La verificacion del proveedor requiere que el equipo de PaymentsAPI ejecute esto
 
 ## 5. Resultados de ejecucion
 
-**Completar solo tras ejecutar en la computadora del estudiante**:
+**Resultados reales de la primera ejecucion, antes de agregar la prueba de tasa cero:**
 
 | Evidencia | Resultado |
 |---|---|
-| `mvn clean verify` | [BUILD SUCCESS / FALLIDO] |
-| Pruebas ejecutadas | [Cantidad real] |
-| Pruebas fallidas | [Cantidad real] |
-| Pruebas omitidas | [0 para validar PostgreSQL] |
-| Mutation coverage (PIT) | [Porcentaje real] |
-| Mutantes sobrevivientes | [Cantidad y ejemplos reales] |
-| Archivo Pact generado | [Ruta comprobada] |
+| `mvn clean verify` | BUILD SUCCESS (8-dic-2026, 21:26:51 -05:00) |
+| Pruebas ejecutadas | 32 |
+| Pruebas fallidas | 0 (errores: 0) |
+| Pruebas omitidas | 0, incluidas pruebas con PostgreSQL/Testcontainers |
+| Mutation coverage (PIT) | 93 % (13/14 eliminadas) |
+| Mutantes sobrevivientes | 1, `CommissionService.java` linea 21 |
+| Archivo Pact generado | Verificar ruta en `target/pacts/` y tomar captura |
 
 ## 6. Conclusiones
 
@@ -73,4 +73,4 @@ Las pruebas unitarias comprueban las reglas de los tramos y la consistencia del 
 
 ## Registro de validacion y ultima correccion
 
-Durante la ejecucion del 8 de diciembre de 2026, el estudiante obtuvo 30 pruebas exitosas y un error de arranque de WireMock. H2, PostgreSQL con Testcontainers y los contratos Pact completaron sus pruebas. Se corrigio la dependencia Maven por `org.wiremock:wiremock-jetty12:3.13.2` para soportar Jetty 12. **Resultado posterior a esta correccion: pendiente de comprobacion con `mvn clean verify`.** El informe de PIT y las evidencias visuales se completaran exclusivamente a partir de ejecuciones reales.
+Durante la ejecucion del 8 de diciembre de 2026, el estudiante obtuvo 30 pruebas exitosas y un error de arranque de WireMock. H2, PostgreSQL con Testcontainers y los contratos Pact completaron sus pruebas. Se corrigio la dependencia Maven por `org.wiremock:wiremock-jetty12:3.13.2` para soportar Jetty 12. **Resultado posterior a esta correccion confirmado**: `mvn clean verify` reporto 32 pruebas, sin fallos ni errores ni omisiones, y `BUILD SUCCESS`. PIT reporto 13 de 14 mutantes eliminados (93%) con 100% de cobertura de lineas. Se agrego una prueba dirigida a una tasa de cero; su resultado esta pendiente de validacion local.

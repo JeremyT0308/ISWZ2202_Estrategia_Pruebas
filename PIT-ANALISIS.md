@@ -1,42 +1,43 @@
 # Analisis de Mutation Testing (PIT)
 
-**Seccion A / CommissionService + TieredCommissionRateProvider**
+**ISWZ2202 — Ejercicio A**  
+**Estudiante:** Jeremy Tomaselly  
+**Fecha de ejecucion inicial:** 8 de diciembre de 2026 (21:27 hora -05:00)
 
-## Objetivo
+## Resultado inicial verificado con evidencias reales
 
-Comprobar que la suite no solo ejecuta lineas, sino que detecta cambios incorrectos en condiciones de borde, tasas, validaciones y operaciones monetarias.
+- Pruebas del proyecto en `mvn clean verify`: **32**, con **0 fallos, 0 errores y 0 omitidas** (`BUILD SUCCESS`).
+- PIT sobre paquete `edu.udla.testing.commission`: **2 clases**, cobertura de lineas **24/24 = 100%**.
+- Mutaciones generadas: **14**, eliminadas: **13**, supervivientes: **1**, sin cobertura: **0**.
+- Mutation coverage y test strength: **13/14 = 93%** (redondeado).
+- `TieredCommissionRateProvider.java`: **9/9 = 100%**.
+- `CommissionService.java`: **4/5 = 80%**.
 
-## Metodo de ejecucion
+Los valores anteriores son anteriores a la prueba nueva y proceden de la salida real de Maven/PIT y de las capturas del informe HTML facilitadas por el estudiante.
 
-1. `mvn clean verify` (confirmar verde).
-2. `mvn test-compile org.pitest:pitest-maven:mutationCoverage`.
-3. Abrir `target/pit-reports/index.html` y consultar `commission`.
+## Analisis del mutante sobreviviente
 
-## Resultados reales (COMPLETAR tras ejecutar)
+**Clase:** `CommissionService.java`, **linea 21**.
 
-- Fecha de ejecucion: _______________________________
-- Mutantes totales: _________________________________
-- Killed: __________________________________________
-- Survived: ________________________________________
-- No coverage: _____________________________________
-- Mutation coverage: _______________________________%
-- Test strength: ___________________________________%
+```java
+if (rate.signum() < 0) {
+    throw new IllegalArgumentException("La tasa no puede ser negativa");
+}
+```
 
-> Sin ejecutar PIT no es correcto asignar datos a esta tabla. No confundir cobertura de lineas con cobertura de mutacion.
+En el informe PIT, la linea 21 aparece en rojo. Una mutacion de limite probable en esa expresion sustituye `rate.signum() < 0` por `rate.signum() <= 0`. Para distinguir ambas condiciones, hay que probar una **tasa de exactamente cero**: la implementacion original debe permitirla, mientras que la mutada la rechazaria. Las pruebas anteriores incluian tasas positivas y negativas, pero ninguna tasa igual a cero retornada por el proveedor simulado.
 
-## Investigacion de mutantes sobrevivientes
+**Correccion propuesta:** se agrego el test `acceptsZeroRateWithoutThrowingAndReturnsZeroCommission()` a `CommissionServiceTest.java`. Utiliza Mockito para devolver tasa `0.00`, ejecuta el calculo, comprueba resultado `0.00` a dos decimales y verifica que se consulto el proveedor.
 
-| Clase / linea | Mutacion exacta observada | Por que sobrevivia | Test nuevo que la mato | Resultado antes/despues |
-|---|---|---|---|---|
-| (agregar) | (agregar) | (agregar) | (agregar) | (agregar) |
+**Nota de exactitud:** la captura mostraba la linea roja pero no el listado completo de mutaciones bajo esa linea; consultar la seccion `Mutations` de `CommissionService.java.html` para confirmar el nombre exacto del mutador. Aun no se ha reejecutado PIT despues de agregar el test. No debe anotarse **14/14 (100%)** sin obtenerlo realmente.
 
-### Casos candidatos para nuevos tests
+## Validacion pendiente del nuevo test
 
-- Si sobrevive una sustitucion de comparacion en `1000` o `5000`, reforzar `1000.00` y `5000.00` y verificar porcentaje **y monto**.
-- Si sobrevive cambio de redondeo, probar mitad exacta (ej. `0.10 * 0.05 = 0.005` -> `0.01`) y justo abajo (`0.09 * 0.05 = 0.0045` -> `0.00`).
-- Si sobrevive eliminar validacion negativa, `assertThrows` con `-0.01` y Mockito `verify(..., never())`.
-- Si sobrevive una mutacion en una rama no cubierta, agregar un caso que fuerce esa rama y compare el resultado concreto.
+1. Ejecutar `mvn clean verify` con Docker activo. Se esperan **33 pruebas**, **0 errores**, **0 fallos**, **0 omitidas** y `BUILD SUCCESS`.
+2. Ejecutar `mvn test-compile org.pitest:pitest-maven:mutationCoverage`.
+3. Abrir `target/pit-reports/index.html` y `edu.udla.testing.commission/CommissionService.java.html`.
+4. Capturar el nuevo resumen real. Si el mutante es el cambio de limite descrito, se espera **14/14 (100%)**, pero verificarlo antes de declararlo como resultado.
 
-## Conclusion propuesta (editar despues del reporte real)
+## Interpretacion
 
-Las pruebas de limites distinguen los tres tramos de comision; las de redondeo detectan cambios en la politica monetaria; y las de entradas invalidas detectan errores de validacion. El puntaje real de PIT, los mutantes sobrevivientes y las mejoras realizadas se reportan arriba.
+La cobertura de lineas del 100% no garantizaba que las pruebas detectaran todos los defectos: un cambio sutil de operador en la comprobacion de tasa negativa aun podia escapar. Se agrego un test dirigido al valor frontera cero, usando el patron preparar-ejecutar-verificar.

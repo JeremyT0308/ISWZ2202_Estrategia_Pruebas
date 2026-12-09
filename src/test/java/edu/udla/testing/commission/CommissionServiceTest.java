@@ -89,6 +89,24 @@ class CommissionServiceTest {
     }
 
     @Test
+    @DisplayName("Acepta tasa cero y devuelve una comision de cero con dos decimales")
+    void acceptsZeroRateWithoutThrowingAndReturnsZeroCommission() {
+        // Preparar: cero es una tasa valida; solo las tasas negativas se rechazan.
+        CommissionRateProvider provider = mock(CommissionRateProvider.class);
+        BigDecimal amount = new BigDecimal("100.00");
+        when(provider.rateFor(amount)).thenReturn(new BigDecimal("0.00"));
+        CommissionService withMock = new CommissionService(provider);
+
+        // Ejecutar
+        BigDecimal commission = withMock.calculate(amount);
+
+        // Verificar: el mutante que sustituye < 0 por <= 0 debe fallar aqui.
+        assertEquals(new BigDecimal("0.00"), commission);
+        assertEquals(2, commission.scale());
+        verify(provider).rateFor(amount);
+    }
+
+    @Test
     @DisplayName("Rechaza una tasa negativa retornada por el proveedor")
     void rejectsNegativeRateReturnedByProvider() {
         CommissionRateProvider provider = mock(CommissionRateProvider.class);

@@ -5,7 +5,7 @@
 
 Proyecto Java 21 + Maven para los tres ejercicios de la tarea. Se usa JUnit 5, Mockito, PIT, Spring Data JPA, H2, PostgreSQL con Testcontainers, Pact y WireMock.
 
-> **Estado de validacion:** los archivos fueron preparados y revisados estaticamente. En el entorno de creacion no habia Maven ni un motor Docker/Podman, asi que **no se han ejecutado las pruebas de Maven**, ni se inventaron capturas o resultados de PIT. Ejecutar en la PC del estudiante y adjuntar evidencias reales.
+> **Estado de validacion:** el estudiante confirmo en su Windows una primera ejecucion de **32 pruebas, 0 fallos, 0 errores, 0 omitidas y `BUILD SUCCESS`**, y una primera ejecucion de PIT con **13/14 mutantes eliminados (93%)**. Esta edicion agrega **un nuevo test** para la tasa cero y **aun requiere repetir Maven y PIT** en la PC. No se inventan resultados posteriores ni capturas.
 
 ## 1. Prerrequisitos
 
@@ -51,7 +51,7 @@ La comision se calcula sobre el **monto completo** con la tasa del tramo (no es 
 - Primer limite: `999.99`, `1000.00`, `1000.01`.
 - Segundo limite: `4999.99`, `5000.00`, `5000.01`.
 - Redondeo: `0.09 -> 0.00`, `0.10 -> 0.01`, `0.30 -> 0.02`.
-- Zero, negativos, `null`, tasa nula o negativa y delegacion verificada con Mockito.
+- Cero, negativos, `null`, tasa nula o negativa y delegacion verificada con Mockito. Nueva prueba: **tasa cero devuelta por el proveedor**.
 - Arrange/Act/Assert (preparar, ejecutar, verificar) y nombres de pruebas que expresan el comportamiento.
 
 ### PIT
@@ -170,4 +170,20 @@ Si ya extrajiste el proyecto y lo subiste a GitHub Desktop, **no es necesario vo
 
 En la primera ejecucion completa tras corregir Pact, la maquina del estudiante reporto **30 pruebas exitosas y 1 error de inicializacion** en `PaymentClientWireMockTest` (Jetty 11 no encontrado). Las pruebas de PostgreSQL con Testcontainers se ejecutaron y pasaron.
 
-La nueva version de `pom.xml` sustituye `org.wiremock:wiremock` por `org.wiremock:wiremock-jetty12` (version 3.13.2), modulo oficialmente documentado para Jetty 12. Ver `CORRECCION-WIREMOCK.md`. Esta ultima correccion esta **pendiente de validacion** ejecutando `mvn clean verify` en la PC del estudiante.
+La nueva version de `pom.xml` sustituye `org.wiremock:wiremock` por `org.wiremock:wiremock-jetty12` (version 3.13.2), modulo oficialmente documentado para Jetty 12. Ver `CORRECCION-WIREMOCK.md`. Esa correccion fue **validada** por el estudiante: `mvn clean verify` completo exitosamente las 32 pruebas.
+
+
+## 12. Test adicional basado en PIT (8 de diciembre de 2026)
+
+**Resultado inicial real:** 14 mutantes, 13 eliminados, 1 superviviente, mutation coverage 93% y line coverage 100%. El mutante rojo estaba en `CommissionService.java` linea 21: `rate.signum() < 0`.
+
+Se agrego `acceptsZeroRateWithoutThrowingAndReturnsZeroCommission()` a `CommissionServiceTest.java` usando Mockito. Esta prueba diferencia una tasa nula de una tasa **igual a cero** y pretende eliminar un cambio de frontera `rate.signum() <= 0`.
+
+Para validar **esta version**:
+
+```bash
+mvn clean verify
+mvn test-compile org.pitest:pitest-maven:mutationCoverage
+```
+
+Se esperan **33 pruebas** y, si el mutante coincide con ese cambio de frontera, **14/14 mutantes eliminados**; esto es una expectativa, **no un resultado comprobado**. Actualizar `PIT-ANALISIS.md` y las evidencias con los resultados reales.
